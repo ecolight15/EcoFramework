@@ -57,6 +57,28 @@ public abstract class TimerFrame extends BukkitRunnable implements ReloadNotifia
     }
 
     /**
+     * スケジュール済みの場合のみキャンセルする。
+     * 未スケジュールの場合は継承先の後処理を呼び出す。
+     */
+    protected final synchronized void cancelIfScheduled() {
+        try {
+            // BukkitRunnableは未スケジュールの場合、状態の問い合わせでも例外を返す。
+            getTaskId();
+        } catch (IllegalStateException notScheduled) {
+            onUnscheduledStop();
+            return;
+        }
+        cancel();
+    }
+
+    /**
+     * 未スケジュールのタイマーを停止する際の後処理。
+     */
+    protected void onUnscheduledStop() {
+        // optional method
+    }
+
+    /**
      * マネージャー登録処理
      * @param manager_ マネージャーフレームインスタンス
      */

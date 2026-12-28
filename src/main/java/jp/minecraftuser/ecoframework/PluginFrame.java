@@ -135,10 +135,9 @@ public abstract class PluginFrame extends JavaPlugin {
             db.close();
         }
 
-        // タイマの全キャンセル正直多分bukkitがやってる
-        // 一回CancelかけたタイマはリサイクルできないのでMapから抜いておこう
+        // スケジュール済みのタイマーのみキャンセルする
         for (TimerFrame t : timerMap.values()) {
-            t.cancel();
+            t.cancelIfScheduled();
         }
         
         // マネージャーが存在していたらcloseする

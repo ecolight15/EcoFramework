@@ -133,9 +133,27 @@ public abstract class AsyncFrame extends TimerFrame {
         } else {
             log.info("canceled child thread.");
         }
-        if((childFrame != null) && (parent)) {
+        // 親のキャンセル後に子にも停止を通知する。
+        stopChildTimer();
+    }
+
+    /**
+     * 親タイマーが未スケジュールでも、起動済みの子スレッドを停止する。
+     */
+    @Override
+    protected final void onUnscheduledStop() {
+        // 親が未スケジュールでも子は既に起動している場合がある。
+        stopChildTimer();
+    }
+
+    /**
+     * 子スレッドに停止を通知し、スケジュール済みの場合はタスクをキャンセルする。
+     */
+    private void stopChildTimer() {
+        if ((childFrame != null) && parent) {
             childStop();
-            childFrame.cancel();
+            // 子自身が未スケジュールの場合はキャンセルしない。
+            childFrame.cancelIfScheduled();
         }
     }
     
