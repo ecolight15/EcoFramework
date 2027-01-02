@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.regex.Pattern;
 import static jp.minecraftuser.ecoframework.Utl.sendPluginMessage;
 import jp.minecraftuser.ecoframework.iface.Manageable;
 import jp.minecraftuser.ecoframework.iface.ReloadNotifiable;
@@ -321,8 +320,9 @@ public abstract class CommandFrame implements ReloadNotifiable, Manageable {
         ((EcoFramework)plg.getServer().getPluginManager().getPlugin("EcoFramework")).start_confirm(sender, this);
 
         // 本当にコマンドを実行しますか？[実行する][キャンセル]
-        String[] ver_str = plg.getServer().getBukkitVersion().split(Pattern.quote("."));
+        String[] ver_str = plg.getServer().getBukkitVersion().split("[^0-9]+");
         int[] ver = {Integer.parseInt(ver_str[0]),Integer.parseInt(ver_str[1])};
+        int patch = ver_str.length > 2 ? Integer.parseInt(ver_str[2]) : 0;
         if (ver[0] == 1 && ver[1] <= 7) {
             // 1.15 
             sendPluginMessage(plg, sender, "本当にコマンドを実行しますか？");
@@ -333,6 +333,13 @@ public abstract class CommandFrame implements ReloadNotifiable, Manageable {
             plg.getServer().dispatchCommand(
                 plg.getServer().getConsoleSender(),
                 "tellraw " + sender.getName() + " " + "[\"\",{\"text\":\"\\u672c\\u5f53\\u306b\\u30b3\\u30de\\u30f3\\u30c9\\u3092\\u5b9f\\u884c\\u3057\\u307e\\u3059\\u304b\\uff1f\\n\"},{\"text\":\"[\\u5b9f\\u884c\\u3059\\u308b]\",\"bold\":true,\"color\":\"aqua\",\"clickEvent\":{\"action\":\"run_command\",\"value\":\"/ecoframework accept\"},\"hoverEvent\":{\"action\":\"show_text\",\"value\":\"\\u30af\\u30ea\\u30c3\\u30af\\u3067\\u30b3\\u30de\\u30f3\\u30c9\\u3092\\u5b9f\\u884c\\u3057\\u307e\\u3059\"}},{\"text\":\" / \"},{\"text\":\"[\\u30ad\\u30e3\\u30f3\\u30bb\\u30eb]\",\"bold\":true,\"color\":\"red\",\"clickEvent\":{\"action\":\"run_command\",\"value\":\"/ecoframework cancel\"},\"hoverEvent\":{\"action\":\"show_text\",\"value\":\"\\u30af\\u30ea\\u30c3\\u30af\\u3067\\u30b3\\u30de\\u30f3\\u30c9\\u3092\\u30ad\\u30e3\\u30f3\\u30bb\\u30eb\\u3057\\u307e\\u3059\"}}]"
+            );
+        } else if (ver[0] > 1 ||
+                   (ver[0] == 1 && (ver[1] > 21 || (ver[1] == 21 && patch >= 5)))) {
+            // 1.21.5 -
+            plg.getServer().dispatchCommand(
+                plg.getServer().getConsoleSender(),
+                "tellraw " + sender.getName() + " {text:'',extra:[{text:'本当にコマンドを実行しますか？\\n'},{text:'[実行する]',bold:true,color:'aqua',click_event:{action:'run_command',command:'/ecoframework accept'},hover_event:{action:'show_text',value:{text:'クリックでコマンドを実行します'}}},{text:' / '},{text:'[キャンセル]',bold:true,color:'red',click_event:{action:'run_command',command:'/ecoframework cancel'},hover_event:{action:'show_text',value:{text:'クリックでコマンドをキャンセルします'}}}]}"
             );
         } else {
             // 1.16 -
